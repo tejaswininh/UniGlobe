@@ -1,5 +1,10 @@
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  useCallback,
+} from 'react';
 
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { supabase } from './supabase';
 import { SAMPLE_UNIVERSITIES } from './data/sampleUniversities';
 
@@ -13,23 +18,34 @@ import CompareModal from './components/CompareModal';
 import UniversityDetailsModal from './components/UniversityDetailsModal';
 import AuthModal from './components/AuthModal';
 import Footer from './components/Footer';
+import PaymentDemo from './components/PaymentDemo';
+
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 const isUuid = (value) =>
   typeof value === 'string' &&
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    value
+  );
 
 function AppContent() {
   const { user } = useAuth();
 
-  const [universities, setUniversities] = useState(SAMPLE_UNIVERSITIES);
-  const [loadingUniversities, setLoadingUniversities] = useState(true);
+  const [universities, setUniversities] = useState(
+    SAMPLE_UNIVERSITIES
+  );
+  const [loadingUniversities, setLoadingUniversities] =
+    useState(true);
+
   const [savedIds, setSavedIds] = useState([]);
   const [loadingWishlist, setLoadingWishlist] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCountry, setSelectedCountry] = useState('All Countries');
-  const [selectedDegree, setSelectedDegree] = useState('All Degrees');
+  const [selectedCountry, setSelectedCountry] =
+    useState('All Countries');
+  const [selectedDegree, setSelectedDegree] =
+    useState('All Degrees');
+
   const [compareIds, setCompareIds] = useState([]);
 
   const [isCompareOpen, setIsCompareOpen] = useState(false);
@@ -37,7 +53,8 @@ function AppContent() {
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [detailsModalUni, setDetailsModalUni] = useState(null);
 
-  // Load real university records. Sample data is only a visual fallback.
+  // Load universities from Supabase.
+  // Sample data is used if the database is empty or unavailable.
   useEffect(() => {
     let cancelled = false;
 
@@ -55,9 +72,12 @@ function AppContent() {
           setUniversities(
             data.map((uni) => ({
               ...uni,
-              degreesOffered: uni.degrees_offered ?? [],
-              popularPrograms: uni.popular_programs ?? [],
-              shortName: uni.short_name ?? uni.name,
+              degreesOffered:
+                uni.degrees_offered ?? [],
+              popularPrograms:
+                uni.popular_programs ?? [],
+              shortName:
+                uni.short_name ?? uni.name,
               qsRanking: uni.qs_ranking,
               theRanking: uni.the_ranking,
               annualTuition: uni.annual_tuition,
@@ -66,17 +86,24 @@ function AppContent() {
           );
         } else {
           console.warn(
-            'The universities table is empty. Showing sample data; database features require real university records.'
+            'The universities table is empty. Showing sample data.'
           );
+
           setUniversities(SAMPLE_UNIVERSITIES);
         }
       } catch (error) {
         if (!cancelled) {
-          console.error('Could not load universities:', error.message);
+          console.error(
+            'Could not load universities:',
+            error.message
+          );
+
           setUniversities(SAMPLE_UNIVERSITIES);
         }
       } finally {
-        if (!cancelled) setLoadingUniversities(false);
+        if (!cancelled) {
+          setLoadingUniversities(false);
+        }
       }
     }
 
@@ -87,7 +114,7 @@ function AppContent() {
     };
   }, []);
 
-  // Load wishlist entries for the signed-in user.
+  // Load the signed-in user's wishlist.
   const loadWishlist = useCallback(async () => {
     if (!user?.id) {
       setSavedIds([]);
@@ -104,10 +131,18 @@ function AppContent() {
 
       if (error) throw error;
 
-      setSavedIds((data ?? []).map((item) => item.university_id));
+      setSavedIds(
+        (data ?? []).map((item) => item.university_id)
+      );
     } catch (error) {
-      console.error('Could not load wishlist:', error.message);
-      alert(`Could not load your wishlist: ${error.message}`);
+      console.error(
+        'Could not load wishlist:',
+        error.message
+      );
+
+      alert(
+        `Could not load your wishlist: ${error.message}`
+      );
     } finally {
       setLoadingWishlist(false);
     }
@@ -117,7 +152,7 @@ function AppContent() {
     loadWishlist();
   }, [loadWishlist]);
 
-  // Save/remove only real database universities with UUID IDs.
+  // Add or remove universities from the wishlist.
   const handleToggleSave = async (id) => {
     if (!user?.id) {
       setIsAuthOpen(true);
@@ -126,7 +161,7 @@ function AppContent() {
 
     if (!isUuid(id)) {
       alert(
-        'This is sample university data, not a database record. To save it, first add real university records to your Supabase universities table.'
+        'This is sample university data, not a database record. Add it to the Supabase universities table before saving it.'
       );
       return;
     }
@@ -143,7 +178,9 @@ function AppContent() {
 
         if (error) throw error;
 
-        setSavedIds((previous) => previous.filter((savedId) => savedId !== id));
+        setSavedIds((previous) =>
+          previous.filter((savedId) => savedId !== id)
+        );
       } else {
         const { error } = await supabase
           .from('wishlists')
@@ -155,16 +192,26 @@ function AppContent() {
         if (error) throw error;
 
         setSavedIds((previous) =>
-          previous.includes(id) ? previous : [...previous, id]
+          previous.includes(id)
+            ? previous
+            : [...previous, id]
         );
       }
     } catch (error) {
-      console.error('Wishlist update failed:', error.message);
-      alert(`Could not update wishlist: ${error.message}`);
+      console.error(
+        'Wishlist update failed:',
+        error.message
+      );
+
+      alert(
+        `Could not update wishlist: ${error.message}`
+      );
+
       await loadWishlist();
     }
   };
 
+  // Compare up to four universities.
   const handleToggleCompare = (id) => {
     setCompareIds((previous) => {
       if (previous.includes(id)) {
@@ -172,7 +219,10 @@ function AppContent() {
       }
 
       if (previous.length >= 4) {
-        alert('You can compare up to 4 universities at a time.');
+        alert(
+          'You can compare up to 4 universities at a time.'
+        );
+
         return previous;
       }
 
@@ -181,7 +231,9 @@ function AppContent() {
   };
 
   const handleRemoveFromCompare = (id) => {
-    setCompareIds((previous) => previous.filter((item) => item !== id));
+    setCompareIds((previous) =>
+      previous.filter((item) => item !== id)
+    );
   };
 
   const handleClearCompare = () => {
@@ -189,15 +241,23 @@ function AppContent() {
     setIsCompareOpen(false);
   };
 
+  // Select a destination and scroll to the university section.
   const handleSelectDestination = (country) => {
     setSelectedCountry(country);
-    document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' });
+
+    document
+      .getElementById('explore')
+      ?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // Scroll to the university section after searching.
   const handleSearchSubmit = () => {
-    document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' });
+    document
+      .getElementById('explore')
+      ?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // Filter universities by country, degree, name, city, or program.
   const filteredUniversities = useMemo(() => {
     return universities.filter((uni) => {
       if (
@@ -207,7 +267,10 @@ function AppContent() {
         return false;
       }
 
-      const degrees = uni.degreesOffered ?? uni.degrees_offered ?? [];
+      const degrees =
+        uni.degreesOffered ??
+        uni.degrees_offered ??
+        [];
 
       if (
         selectedDegree !== 'All Degrees' &&
@@ -218,41 +281,79 @@ function AppContent() {
 
       if (searchQuery.trim()) {
         const query = searchQuery.trim().toLowerCase();
-        const programs = uni.popularPrograms ?? uni.popular_programs ?? [];
+
+        const programs =
+          uni.popularPrograms ??
+          uni.popular_programs ??
+          [];
 
         return (
-          (uni.name ?? '').toLowerCase().includes(query) ||
-          (uni.city ?? '').toLowerCase().includes(query) ||
-          (uni.country ?? '').toLowerCase().includes(query) ||
+          (uni.name ?? '')
+            .toLowerCase()
+            .includes(query) ||
+          (uni.city ?? '')
+            .toLowerCase()
+            .includes(query) ||
+          (uni.country ?? '')
+            .toLowerCase()
+            .includes(query) ||
           programs.some((program) =>
-            String(program).toLowerCase().includes(query)
+            String(program)
+              .toLowerCase()
+              .includes(query)
           )
         );
       }
 
       return true;
     });
-  }, [universities, searchQuery, selectedCountry, selectedDegree]);
+  }, [
+    universities,
+    searchQuery,
+    selectedCountry,
+    selectedDegree,
+  ]);
 
+  // Get universities selected for comparison.
   const compareList = useMemo(
-    () => universities.filter((uni) => compareIds.includes(uni.id)),
+    () =>
+      universities.filter((uni) =>
+        compareIds.includes(uni.id)
+      ),
     [universities, compareIds]
   );
 
+  // Get universities saved to the wishlist.
   const savedUniversities = useMemo(
-    () => universities.filter((uni) => savedIds.includes(uni.id)),
+    () =>
+      universities.filter((uni) =>
+        savedIds.includes(uni.id)
+      ),
     [universities, savedIds]
   );
 
+  // Build the active filter summary.
   const filterSummary = useMemo(() => {
     const parts = [];
 
-    if (selectedCountry !== 'All Countries') parts.push(selectedCountry);
-    if (selectedDegree !== 'All Degrees') parts.push(selectedDegree);
-    if (searchQuery.trim()) parts.push(`"${searchQuery.trim()}"`);
+    if (selectedCountry !== 'All Countries') {
+      parts.push(selectedCountry);
+    }
+
+    if (selectedDegree !== 'All Degrees') {
+      parts.push(selectedDegree);
+    }
+
+    if (searchQuery.trim()) {
+      parts.push(`"${searchQuery.trim()}"`);
+    }
 
     return parts.join(' • ');
-  }, [selectedCountry, selectedDegree, searchQuery]);
+  }, [
+    selectedCountry,
+    selectedDegree,
+    searchQuery,
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-brand-500 selection:text-white">
@@ -266,6 +367,7 @@ function AppContent() {
             setIsAuthOpen(true);
             return;
           }
+
           setIsWishlistOpen(true);
         }}
       />
@@ -281,7 +383,9 @@ function AppContent() {
           onSearchSubmit={handleSearchSubmit}
         />
 
-        <Destinations onSelectDestination={handleSelectDestination} />
+        <Destinations
+          onSelectDestination={handleSelectDestination}
+        />
 
         {loadingUniversities && (
           <p className="py-4 text-center text-slate-500">
@@ -295,11 +399,16 @@ function AppContent() {
           compareIds={compareIds}
           onToggleSave={handleToggleSave}
           onToggleCompare={handleToggleCompare}
-          onOpenDetails={(uni) => setDetailsModalUni(uni)}
+          onOpenDetails={(uni) =>
+            setDetailsModalUni(uni)
+          }
           filterSummary={filterSummary}
         />
 
         <WhyUniGlobe />
+
+        {/* Simulated ₹500 payment demonstration */}
+        <PaymentDemo />
       </main>
 
       <FloatingCompareBar
@@ -321,9 +430,15 @@ function AppContent() {
         university={detailsModalUni}
         isOpen={Boolean(detailsModalUni)}
         onClose={() => setDetailsModalUni(null)}
-        isSaved={detailsModalUni ? savedIds.includes(detailsModalUni.id) : false}
+        isSaved={
+          detailsModalUni
+            ? savedIds.includes(detailsModalUni.id)
+            : false
+        }
         isComparing={
-          detailsModalUni ? compareIds.includes(detailsModalUni.id) : false
+          detailsModalUni
+            ? compareIds.includes(detailsModalUni.id)
+            : false
         }
         onToggleSave={handleToggleSave}
         onToggleCompare={handleToggleCompare}
@@ -334,6 +449,7 @@ function AppContent() {
         onClose={() => setIsAuthOpen(false)}
       />
 
+      {/* Wishlist drawer */}
       {isWishlistOpen && (
         <div
           className="fixed inset-0 z-[90] flex justify-end bg-slate-950/50"
@@ -349,11 +465,15 @@ function AppContent() {
                 <h2 className="text-2xl font-bold text-slate-900">
                   My Wishlist
                 </h2>
+
                 <p className="mt-1 text-sm text-slate-500">
                   {savedIds.length} saved{' '}
-                  {savedIds.length === 1 ? 'university' : 'universities'}
+                  {savedIds.length === 1
+                    ? 'university'
+                    : 'universities'}
                 </p>
               </div>
+
               <button
                 type="button"
                 onClick={() => setIsWishlistOpen(false)}
@@ -372,8 +492,10 @@ function AppContent() {
                 <p className="font-semibold text-slate-800">
                   Your wishlist is empty
                 </p>
+
                 <p className="mt-2 text-sm text-slate-500">
-                  Browse universities and tap the heart icon to save them.
+                  Browse universities and tap the heart icon
+                  to save them.
                 </p>
               </div>
             ) : (
@@ -383,10 +505,16 @@ function AppContent() {
                     key={uni.id}
                     className="rounded-2xl border border-slate-200 p-4"
                   >
-                    <h3 className="font-semibold text-slate-900">{uni.name}</h3>
+                    <h3 className="font-semibold text-slate-900">
+                      {uni.name}
+                    </h3>
+
                     <p className="mt-1 text-sm text-slate-500">
-                      {[uni.city, uni.country].filter(Boolean).join(', ')}
+                      {[uni.city, uni.country]
+                        .filter(Boolean)
+                        .join(', ')}
                     </p>
+
                     <div className="mt-4 flex gap-3">
                       <button
                         type="button"
@@ -398,9 +526,12 @@ function AppContent() {
                       >
                         View details
                       </button>
+
                       <button
                         type="button"
-                        onClick={() => handleToggleSave(uni.id)}
+                        onClick={() =>
+                          handleToggleSave(uni.id)
+                        }
                         className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                       >
                         Remove

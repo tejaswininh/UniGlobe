@@ -48,10 +48,12 @@ export default function UniversityDetailsModal({
             </button>
 
             <div className="absolute top-4 left-4 flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow-md">
-                <Trophy className="w-3.5 h-3.5" />
-                <span>QS World #{university.qsRanking ?? 'N/A'}</span>
-              </span>
+              {university.qsRanking != null && (
+                <span className="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow-md">
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>QS World #{university.qsRanking}</span>
+                </span>
+              )}
 
               <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold border border-white/30">
                 {university.type} University

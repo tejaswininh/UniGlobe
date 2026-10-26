@@ -79,11 +79,13 @@ export default function FeaturedUniversities({
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/10 to-transparent" />
 
-                    {/* QS Ranking Pill */}
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black shadow-md">
-                      <Trophy className="w-3.5 h-3.5 text-slate-950" />
-                      <span>QS #{uni.qsRanking}</span>
-                    </div>
+                    {/* QS Ranking Pill – hide entirely when no ranking data */}
+                    {uni.qsRanking != null && (
+                      <div className="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black shadow-md">
+                        <Trophy className="w-3.5 h-3.5 text-slate-950" />
+                        <span>QS #{uni.qsRanking}</span>
+                      </div>
+                    )}
 
                     {/* Bookmark Button */}
                     <button
@@ -125,7 +127,7 @@ export default function FeaturedUniversities({
 
                       {/* Overview snippet */}
                       <p className="mt-2 text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                        {uni.overview}
+                        {uni.overview || 'Overview coming soon.'}
                       </p>
                     </div>
 
@@ -134,18 +136,18 @@ export default function FeaturedUniversities({
                       <div>
                         <span className="text-slate-400 block font-medium">Est. Annual Tuition</span>
                         <span className="font-bold text-slate-900 text-sm mt-0.5 block">
-                          {uni.annualTuition}
+                          {uni.annualTuition ?? 'Not available'}
                         </span>
                       </div>
                       <div>
                         <span className="text-slate-400 block font-medium">Acceptance Rate</span>
                         <span className="font-bold text-emerald-700 text-sm mt-0.5 block">
-                          {uni.acceptanceRate}
+                          {uni.acceptanceRate ?? 'Not available'}
                         </span>
                       </div>
                       <div className="col-span-2 pt-1 border-t border-slate-200/60 flex items-center justify-between text-[11px]">
-                        <span className="text-slate-500">Min. IELTS: <b className="text-slate-800">{uni.minIelts}</b></span>
-                        <span className="text-slate-500">Min. GPA: <b className="text-slate-800">{uni.minGpa}</b></span>
+                        <span className="text-slate-500">Min. IELTS: <b className="text-slate-800">{uni.minIelts != null ? `${uni.minIelts} Band` : '—'}</b></span>
+                        <span className="text-slate-500">Min. GPA: <b className="text-slate-800">{uni.minGpa ?? '—'}</b></span>
                       </div>
                     </div>
 
@@ -155,7 +157,7 @@ export default function FeaturedUniversities({
                         Popular Majors
                       </span>
                       <div className="flex flex-wrap gap-1.5">
-                        {uni.popularPrograms.slice(0, 3).map((prog, idx) => (
+                        {(uni.popularPrograms ?? []).slice(0, 3).map((prog, idx) => (
                           <span
                             key={idx}
                             className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-medium"
@@ -163,6 +165,9 @@ export default function FeaturedUniversities({
                             {prog}
                           </span>
                         ))}
+                        {(!uni.popularPrograms || uni.popularPrograms.length === 0) && (
+                          <span className="text-[11px] text-slate-400 italic">No programs listed yet.</span>
+                        )}
                       </div>
                     </div>
 

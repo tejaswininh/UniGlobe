@@ -101,7 +101,7 @@ export default function CompareModal({
                       <td key={uni.id} className="py-3 px-4">
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">
                           <Trophy className="w-3.5 h-3.5 text-amber-600" />
-                          <span>QS #{uni.qsRanking}</span>
+                          <span>{uni.qsRanking != null ? `QS #${uni.qsRanking}` : 'Unranked'}</span>
                         </span>
                       </td>
                     ))}
@@ -114,7 +114,7 @@ export default function CompareModal({
                     </td>
                     {compareList.map((uni) => (
                       <td key={uni.id} className="py-3 px-4 font-semibold text-slate-800">
-                        Rank #{uni.theRanking}
+                        {uni.theRanking != null ? `THE #${uni.theRanking}` : 'Unranked'}
                       </td>
                     ))}
                   </tr>
@@ -126,7 +126,7 @@ export default function CompareModal({
                     </td>
                     {compareList.map((uni) => (
                       <td key={uni.id} className="py-3 px-4 font-bold text-slate-900">
-                        {uni.annualTuition}
+                        {uni.annualTuition ?? 'Not available'}
                       </td>
                     ))}
                   </tr>
@@ -138,7 +138,7 @@ export default function CompareModal({
                     </td>
                     {compareList.map((uni) => (
                       <td key={uni.id} className="py-3 px-4 text-slate-700">
-                        {uni.avgLivingCost}
+                        {uni.avgLivingCost ?? 'Not available'}
                       </td>
                     ))}
                   </tr>
@@ -150,7 +150,7 @@ export default function CompareModal({
                     </td>
                     {compareList.map((uni) => (
                       <td key={uni.id} className="py-3 px-4 font-semibold text-emerald-700">
-                        {uni.acceptanceRate}
+                        {uni.acceptanceRate ?? 'Not available'}
                       </td>
                     ))}
                   </tr>
@@ -162,7 +162,7 @@ export default function CompareModal({
                     </td>
                     {compareList.map((uni) => (
                       <td key={uni.id} className="py-3 px-4 text-slate-700 font-medium">
-                        {uni.minIelts} Band
+                        {uni.minIelts != null ? `${uni.minIelts} Band` : '—'}
                       </td>
                     ))}
                   </tr>
@@ -174,7 +174,7 @@ export default function CompareModal({
                     </td>
                     {compareList.map((uni) => (
                       <td key={uni.id} className="py-3 px-4 text-slate-700 font-medium">
-                        {uni.minGpa}
+                        {uni.minGpa ?? '—'}
                       </td>
                     ))}
                   </tr>
@@ -186,7 +186,7 @@ export default function CompareModal({
                     </td>
                     {compareList.map((uni) => (
                       <td key={uni.id} className="py-3 px-4 text-xs font-semibold text-brand-800 bg-brand-50/40">
-                        {uni.postStudyWork}
+                        {uni.postStudyWork ?? 'Not yet available'}
                       </td>
                     ))}
                   </tr>
@@ -199,12 +199,15 @@ export default function CompareModal({
                     {compareList.map((uni) => (
                       <td key={uni.id} className="py-3 px-4">
                         <ul className="space-y-1 text-xs text-slate-600">
-                          {uni.popularPrograms.map((prog, pIdx) => (
+                          {(uni.popularPrograms ?? []).map((prog, pIdx) => (
                             <li key={pIdx} className="flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
                               <span>{prog}</span>
                             </li>
                           ))}
+                          {(!uni.popularPrograms || uni.popularPrograms.length === 0) && (
+                            <li className="text-slate-400 italic">No programs listed yet.</li>
+                          )}
                         </ul>
                       </td>
                     ))}

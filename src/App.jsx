@@ -68,7 +68,22 @@ function AppContent() {
         if (error) throw error;
         if (cancelled) return;
 
-        if (data?.length) {
+        // The DB schema is a minimal stub that lacks the columns the UI needs
+        // (acceptance_rate, min_ielts, min_gpa, avg_living_cost_annual,
+        //  post_study_work, flag, currency_symbol, slug, qs_ranking values, etc.).
+        // Detect this by checking whether the first row has ANY of the required
+        // fields. If the schema is incomplete, fall back to sample data so the
+        // UI always shows accurate, complete information instead of placeholders.
+        const firstRow = data?.[0];
+        const schemaIsComplete =
+          firstRow !== undefined &&
+          // At least one of these columns must exist on the row object
+          // (select('*') only returns columns that exist in the DB).
+          ('acceptance_rate' in firstRow ||
+            'min_ielts' in firstRow ||
+            'flag' in firstRow);
+
+        if (data?.length && schemaIsComplete) {
           setUniversities(
             data.map((uni) => ({
               ...uni,
@@ -82,12 +97,28 @@ function AppContent() {
               theRanking: uni.the_ranking,
               annualTuition: uni.annual_tuition,
               coverImage: uni.cover_image,
+              acceptanceRate: uni.acceptance_rate,
+              avgLivingCost: uni.avg_living_cost_annual,
+              minIelts: uni.min_ielts,
+              minGpa: uni.min_gpa,
+              postStudyWork: uni.post_study_work,
+              countryCode: uni.country_code,
+              currencySymbol: uni.currency_symbol,
+              flag: uni.flag,
             }))
           );
         } else {
-          console.warn(
-            'The universities table is empty. Showing sample data.'
-          );
+          if (data?.length) {
+            console.warn(
+              'The universities table exists but is missing required columns ' +
+              '(acceptance_rate, min_ielts, flag, etc.). ' +
+              'Falling back to sample data until the database schema is updated.'
+            );
+          } else {
+            console.warn(
+              'The universities table is empty. Showing sample data.'
+            );
+          }
 
           setUniversities(SAMPLE_UNIVERSITIES);
         }

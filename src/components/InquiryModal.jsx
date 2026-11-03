@@ -1,7 +1,9 @@
-
 import React, { useState } from 'react';
 import { supabase } from '../supabase';
 import { useAuth } from '../context/AuthContext';
+
+// Digits only: country code + number, no "+". Change to your UniGlobe WhatsApp number.
+const WHATSAPP_NUMBER = '916364590689';
 
 export default function InquiryModal({
   isOpen,
@@ -18,6 +20,7 @@ export default function InquiryModal({
   if (!isOpen || !university) return null;
 
   const universityId = university.id;
+  const canSendWhatsApp = Boolean(subject.trim() && message.trim());
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -79,6 +82,17 @@ export default function InquiryModal({
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // Opens WhatsApp with the inquiry text ready; the user taps Send.
+  const sendWhatsApp = () => {
+    if (!canSendWhatsApp) return;
+
+    const text = encodeURIComponent(
+      `Hello UniGlobe, I have an inquiry about ${university.name}.\nSubject: ${subject.trim()}\n${message.trim()}`
+    );
+
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank');
   };
 
   return (
@@ -176,6 +190,19 @@ export default function InquiryModal({
             }}
           >
             {submitting ? 'Submitting...' : 'Submit Inquiry'}
+          </button>
+
+          <button
+            type="button"
+            onClick={sendWhatsApp}
+            disabled={!canSendWhatsApp}
+            style={{
+              ...styles.submitButton,
+              ...styles.whatsappButton,
+              opacity: canSendWhatsApp ? 1 : 0.6,
+            }}
+          >
+            Send via WhatsApp
           </button>
         </form>
       </section>
@@ -297,5 +324,9 @@ const styles = {
     fontWeight: 700,
     fontSize: '15px',
     cursor: 'pointer',
+  },
+  whatsappButton: {
+    marginTop: '12px',
+    background: '#128c4a',
   },
 };

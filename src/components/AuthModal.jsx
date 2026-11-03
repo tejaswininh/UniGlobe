@@ -8,6 +8,7 @@ export default function AuthModal({ isOpen, onClose }) {
 
   const [mode, setMode] = useState('signup');
   const [fullName, setFullName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -50,7 +51,7 @@ export default function AuthModal({ isOpen, onClose }) {
 
     try {
       if (mode === 'signup') {
-        const result = await signUp(cleanEmail, password, fullName);
+        const result = await signUp(cleanEmail, password, fullName, phoneNumber);
 
         if (!result.success) {
           setError(result.message || 'Unable to create your account.');
@@ -142,6 +143,28 @@ export default function AuthModal({ isOpen, onClose }) {
               />
             </div>
           )}
+          {mode === 'signup' && (
+  <div>
+    <label
+      htmlFor="auth-phone"
+      className="mb-2 block text-sm font-medium text-slate-700"
+    >
+      WhatsApp number
+    </label>
+
+    <input
+      id="auth-phone"
+      type="tel"
+      autoComplete="tel"
+      value={phoneNumber}
+      onChange={(event) => setPhoneNumber(event.target.value)}
+      placeholder="+91 9876543210"
+      required
+      disabled={loading}
+      className="w-full rounded-2xl border border-slate-300 px-5 py-4 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+    />
+  </div>
+)}
 
           <div>
             <label htmlFor="auth-email" className="mb-2 block text-sm font-medium text-slate-700">

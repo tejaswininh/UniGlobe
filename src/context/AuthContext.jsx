@@ -46,6 +46,10 @@ export function AuthProvider({ children }) {
           sessionUser.user_metadata?.full_name ||
           sessionUser.email?.split('@')[0] ||
           'Student',
+        phoneNumber:
+          profile?.phone_number ||
+          sessionUser.user_metadata?.phone_number ||
+          '',
         role: profile?.role || 'student',
         avatar:
           profile?.avatar_url ||
@@ -73,7 +77,6 @@ export function AuthProvider({ children }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      // Defer profile queries until after the auth callback completes.
       setTimeout(() => {
         if (mounted) {
           loadUser(session?.user ?? null);
@@ -118,6 +121,7 @@ export function AuthProvider({ children }) {
     email,
     password,
     fullName,
+    phoneNumber,
     requestedRole = 'student'
   ) => {
     try {
@@ -128,6 +132,7 @@ export function AuthProvider({ children }) {
         options: {
           data: {
             full_name: fullName.trim(),
+            phone_number: phoneNumber.trim(),
           },
         },
       });
